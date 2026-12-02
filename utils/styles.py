@@ -39,17 +39,44 @@ def inject_custom_css() -> None:
             background: linear-gradient(180deg, #0A142D 0%, #070E1F 55%, #050A17 100%);
         }
 
-        /* Tighter, cleaner main canvas spacing */
-        .block-container {
-            padding-top: 1.25rem !important;
-            padding-bottom: 1.75rem !important;
-            max-width: 1380px;
+        /* Sleek compact Streamlit top header (prevents clipping hero below it) */
+        header[data-testid="stHeader"] {
+            height: 2.6rem !important;
+            min-height: 2.6rem !important;
+            background: rgba(7, 14, 31, 0.85) !important;
+            border-bottom: 1px solid rgba(212, 175, 55, 0.14);
         }
 
-        /* Sidebar */
+        /* Tighter main canvas positioned cleanly below the 2.6rem header */
+        [data-testid="stMainBlockContainer"],
+        .block-container {
+            padding-top: 3.1rem !important;
+            padding-bottom: 1.5rem !important;
+            padding-left: 1.5rem !important;
+            padding-right: 1.5rem !important;
+            max-width: 1420px;
+        }
+
+        /* Sidebar — remove dead top space and tighten nav rhythm */
         [data-testid="stSidebar"] {
             background: #070E20;
             border-right: 1px solid var(--border-gold);
+        }
+
+        [data-testid="stSidebarHeader"] {
+            height: 2.2rem !important;
+            min-height: 2.2rem !important;
+            padding: 0.35rem 0.75rem 0 0.75rem !important;
+            margin-bottom: 0 !important;
+        }
+
+        [data-testid="stSidebarUserContent"] {
+            padding-top: 0.15rem !important;
+            padding-bottom: 0.75rem !important;
+        }
+
+        [data-testid="stSidebar"] [data-testid="stVerticalBlock"] {
+            gap: 0.25rem !important;
         }
 
         [data-testid="stSidebar"] .stButton > button {
@@ -60,8 +87,9 @@ def inject_custom_css() -> None:
             border: 1px solid transparent;
             color: #C7D2E6;
             border-radius: 8px;
-            padding: 0.48rem 0.78rem;
-            font-size: 0.88rem;
+            padding: 0.36rem 0.72rem;
+            min-height: 2.1rem;
+            font-size: 0.85rem;
             font-weight: 500;
         }
 
@@ -122,24 +150,33 @@ def inject_custom_css() -> None:
             background: rgba(14, 26, 54, 0.88);
             border: 1px solid rgba(212, 175, 55, 0.24);
             border-radius: 10px;
-            padding: 0.65rem 0.85rem;
-            height: 100%;
+            padding: 0.65rem 0.8rem;
+            min-height: 82px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
         }
 
         .kpi-label {
             color: #96A9CA;
-            font-size: 0.7rem;
+            font-size: 0.68rem;
             font-weight: 700;
             text-transform: uppercase;
-            letter-spacing: 0.07em;
-            margin-bottom: 0.18rem;
+            letter-spacing: 0.06em;
+            margin-bottom: 0.15rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
         .kpi-value {
             color: #F5DC87;
-            font-size: 1.38rem;
+            font-size: clamp(0.95rem, 1.35vw, 1.3rem);
             font-weight: 700;
-            line-height: 1.15;
+            line-height: 1.2;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
         .kpi-note {
@@ -295,6 +332,7 @@ def inject_custom_css() -> None:
         /* Tabs */
         .stTabs [data-baseweb="tab-list"] {
             gap: 4px;
+            flex-wrap: wrap !important;
             background-color: rgba(11, 20, 44, 0.85);
             padding: 4px;
             border-radius: 10px;
@@ -337,26 +375,26 @@ def inject_custom_css() -> None:
         }
 
         .sidebar-brand {
-            padding: 0.4rem 0.35rem 0.75rem 0.35rem;
+            padding: 0.15rem 0.3rem 0.55rem 0.3rem;
             border-bottom: 1px solid rgba(212, 175, 55, 0.24);
-            margin-bottom: 0.65rem;
+            margin-bottom: 0.35rem;
         }
 
         .sidebar-brand-title {
             font-family: 'Georgia', serif;
             color: #F5DC87;
-            font-size: 1.15rem;
+            font-size: 1.08rem;
             font-weight: 700;
             letter-spacing: 0.03em;
-            line-height: 1.2;
+            line-height: 1.15;
         }
 
         .sidebar-brand-sub {
             color: #8CA0C4;
-            font-size: 0.7rem;
-            letter-spacing: 0.09em;
+            font-size: 0.68rem;
+            letter-spacing: 0.08em;
             text-transform: uppercase;
-            margin-top: 0.15rem;
+            margin-top: 0.12rem;
         }
         </style>
         """,

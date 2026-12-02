@@ -212,20 +212,20 @@ def render() -> None:
     max_known_price = int(max(verified_prices)) if verified_prices else 10_000_000
     slider_max = max(max_known_price, 10_000_000)
 
-    tb1, tb2, tb3, tb4, tb5 = st.columns([2.2, 1.3, 1.3, 1.1, 1.0])
+    tb1, tb2, tb3, tb4, tb5 = st.columns([2.0, 1.2, 1.2, 1.15, 1.15])
     with tb1:
         search_q = st.text_input(
             "Search",
-            placeholder="🔍 Search project, community, or type...",
+            placeholder="🔍 Search projects...",
             label_visibility="collapsed",
             key="dash_search",
         )
     with tb2:
         loc_f = st.multiselect("Community", options=all_locations, placeholder="Community", label_visibility="collapsed", key="dash_loc_filter")
     with tb3:
-        ptype_f = st.multiselect("Property Type", options=PROPERTY_TYPE_OPTIONS, placeholder="Property Type", label_visibility="collapsed", key="dash_ptype_filter")
+        ptype_f = st.multiselect("Property Type", options=PROPERTY_TYPE_OPTIONS, placeholder="Type", label_visibility="collapsed", key="dash_ptype_filter")
     with tb4:
-        view_mode = st.selectbox("Layout", ["Inventory Grid", "Broker Table"], label_visibility="collapsed", key="dash_view_mode")
+        view_mode = st.selectbox("Layout", ["Grid View", "Table View"], label_visibility="collapsed", key="dash_view_mode")
     with tb5:
         with st.popover("⚙️ Filters", width="stretch"):
             sales_f = st.multiselect("Sales Status", options=SALES_STATUS_OPTIONS, key="dash_sales_filter")
@@ -266,7 +266,7 @@ def render() -> None:
         st.info("No projects match your filters. Adjust search or reset filters inside ⚙️ Filters.")
         return
 
-    if view_mode == "Broker Table":
+    if view_mode == "Table View":
         inv_rows = [
             {
                 "Project": p["name"],

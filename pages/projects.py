@@ -198,7 +198,7 @@ def render_project_profile() -> None:
             st.image(str(resolved_img), width="stretch")
         else:
             st.info("No cover photo uploaded yet.")
-        with st.expander("📷 Upload / Replace Cover Photo"):
+        with st.expander("📷 Cover Photo"):
             new_photo = st.file_uploader(
                 "Upload project image (PNG/JPG/WEBP)",
                 type=["png", "jpg", "jpeg", "webp"],
@@ -219,24 +219,38 @@ def render_project_profile() -> None:
 
         st.markdown(
             f"""
-            <div class="hub-hero" style="margin-bottom:0.7rem;">
+            <div class="hub-hero" style="margin-bottom:0.6rem;">
                 <div class="hub-eyebrow">{display_or_unverified(project.get('developer'), 'DAMAC Properties')}  •  {display_or_unverified(project.get('property_category'))}</div>
                 <h1 class="hub-title">{project['name']}</h1>
                 <div class="hub-subtitle">📍 {display_or_unverified(project.get('exact_location'))}</div>
-                <div class="badge-row" style="margin-top:0.7rem;">{sales_badge} {const_badge}</div>
-                <div class="project-price" style="margin-top:0.6rem;">{price_str}</div>
+                <div class="badge-row" style="margin-top:0.55rem;">{sales_badge} {const_badge}</div>
+                <div class="project-price" style="margin-top:0.45rem;">{price_str}</div>
             </div>
             """,
             unsafe_allow_html=True,
         )
-        m1, m2, m3, m4 = st.columns(4)
-        m1.metric("Community", display_or_unverified(project.get("community")))
-        m2.metric("Handover", display_or_unverified(project.get("expected_handover_date")))
-        m3.metric("Last Verified", display_or_unverified(project.get("info_last_verified")))
-        m4.metric("Last Updated", (project.get("updated_at") or "")[:10] or "Not verified")
-
         if project.get("starting_price_note"):
             st.caption(f"ℹ️ {project['starting_price_note']}")
+
+    # Full-width 4-card metadata strip so values never truncate
+    pm1, pm2, pm3, pm4 = st.columns(4)
+    meta_cards = [
+        (pm1, "Community", display_or_unverified(project.get("community"))),
+        (pm2, "Expected Handover", display_or_unverified(project.get("expected_handover_date"))),
+        (pm3, "Last Verified", display_or_unverified(project.get("info_last_verified"))),
+        (pm4, "Last Updated", (project.get("updated_at") or "")[:10] or "Not verified"),
+    ]
+    for col, lbl, val in meta_cards:
+        with col:
+            st.markdown(
+                f"""
+                <div class="kpi-card" style="min-height:64px; margin-bottom:0.65rem;">
+                    <div class="kpi-label">{lbl}</div>
+                    <div class="kpi-value" style="font-size:0.98rem;" title="{val}">{val}</div>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
 
     # Eight Sections (A–H) in Clean Tabs
     tabs = st.tabs(
