@@ -191,7 +191,7 @@ def render() -> None:
                 brochure_file = st.file_uploader("Upload Initial Brochure (PDF/Image)", type=["pdf", "png", "jpg", "jpeg"])
                 notes_text = st.text_area("Internal Notes / Sales Remarks", height=80)
 
-            submitted = st.form_submit_button("💾 Save New Project to SQLite", type="primary", use_container_width=True)
+            submitted = st.form_submit_button("💾 Save New Project to SQLite", type="primary", width="stretch")
 
             if submitted:
                 clean_name = name.strip()
@@ -347,7 +347,7 @@ def render() -> None:
         res_pdf = st.file_uploader("Or upload DAMAC Brochure PDF to extract fields", type=["pdf"], key="res_new_pdf")
 
         b1, b2 = st.columns(2)
-        if b1.button("🔎 1. Search Public Web Sources", use_container_width=True, key="res_web_btn"):
+        if b1.button("🔎 1. Search Public Web Sources", width="stretch", key="res_web_btn"):
             if not res_proj_name.strip():
                 st.error("Enter a project name to search.")
             else:
@@ -357,7 +357,7 @@ def render() -> None:
                 else:
                     st.warning(sr.get("error") or "No search results returned.")
 
-        if b2.button("⚡ 2. Extract Information for Review", type="primary", use_container_width=True, key="res_extract_btn"):
+        if b2.button("⚡ 2. Extract Information for Review", type="primary", width="stretch", key="res_extract_btn"):
             combined = res_paste or ""
             source_used = res_url.strip()
             if res_url.strip():

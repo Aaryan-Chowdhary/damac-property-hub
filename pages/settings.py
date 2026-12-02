@@ -63,7 +63,7 @@ def render() -> None:
             f"{metrics['total_documents']} Documents"
         )
 
-        if st.button("📦 Create Instant SQLite Backup", type="primary", use_container_width=True):
+        if st.button("📦 Create Instant SQLite Backup", type="primary", width="stretch"):
             backup_path = create_database_backup()
             st.success(f"Backup created: `{backup_path}`")
 
@@ -73,12 +73,12 @@ def render() -> None:
                 data=Path(DB_PATH).read_bytes(),
                 file_name="damac_database.db",
                 mime="application/octet-stream",
-                use_container_width=True,
+                width="stretch",
             )
 
         st.divider()
         st.caption("Initial Seed Check: Ensures LILAC, DAMAC ISLANDS, CHELSEA, and SAFA GATE exist if database is empty.")
-        if st.button("🌱 Verify / Seed Initial 4 Projects (if DB empty)", use_container_width=True):
+        if st.button("🌱 Verify / Seed Initial 4 Projects (if DB empty)", width="stretch"):
             did_seed = seed_initial_projects()
             if did_seed:
                 st.success("Seeded the 4 initial DAMAC projects.")

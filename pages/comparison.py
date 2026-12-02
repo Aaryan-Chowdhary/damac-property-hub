@@ -119,7 +119,7 @@ def render() -> None:
             chart_rows.append({"Project": p["name"], "Published Starting Price (AED)": float(sp_val)})
 
     comp_df = pd.DataFrame(rows_dict)
-    st.dataframe(comp_df, use_container_width=True, hide_index=True, height=470)
+    st.dataframe(comp_df, width="stretch", hide_index=True, height=470)
 
     st.download_button(
         "⬇ Download Comparison Table (CSV)",
@@ -146,4 +146,4 @@ def render() -> None:
             showlegend=False,
             yaxis_title="AED",
         )
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")

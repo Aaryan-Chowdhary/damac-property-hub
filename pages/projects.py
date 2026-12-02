@@ -75,24 +75,20 @@ def render_all_projects() -> None:
         st.info("No projects in database yet. Use 'Add New Project' to create one.")
         return
 
-    c1, c2, c3, c4 = st.columns([2, 1.2, 1.2, 1])
+    c1, c2, c3, c4, c5 = st.columns([2.0, 1.2, 1.2, 1.0, 1.0])
     with c1:
-        q = st.text_input("Search", placeholder="Project name, community, type...", key="all_proj_q")
+        q = st.text_input("Search", placeholder="🔍 Search project, community, type...", label_visibility="collapsed", key="all_proj_q")
     with c2:
-        sales_f = st.multiselect("Sales Status", SALES_STATUS_OPTIONS, key="all_proj_sales")
+        loc_f = st.multiselect("Community", sorted({p.get("community") or "Not verified" for p in projects}), placeholder="Community", label_visibility="collapsed", key="all_proj_loc")
     with c3:
-        const_f = st.multiselect("Construction Status", CONSTRUCTION_STATUS_OPTIONS, key="all_proj_const")
+        ptype_f = st.multiselect("Property Type", PROPERTY_TYPE_OPTIONS, placeholder="Property Type", label_visibility="collapsed", key="all_proj_ptype")
     with c4:
-        view_mode = st.radio("View", ["Cards", "Table"], horizontal=True, key="all_proj_view")
-
-    all_locs = sorted({p.get("community") or "Not verified" for p in projects})
-    c5, c6, c7 = st.columns(3)
+        view_mode = st.selectbox("View", ["Table", "Cards"], label_visibility="collapsed", key="all_proj_view")
     with c5:
-        loc_f = st.multiselect("Community", all_locs, key="all_proj_loc")
-    with c6:
-        ptype_f = st.multiselect("Property Type", PROPERTY_TYPE_OPTIONS, key="all_proj_ptype")
-    with c7:
-        bed_f = st.multiselect("Bedrooms", BEDROOM_OPTIONS, key="all_proj_bed")
+        with st.popover("⚙️ Filters", width="stretch"):
+            sales_f = st.multiselect("Sales Status", SALES_STATUS_OPTIONS, key="all_proj_sales")
+            const_f = st.multiselect("Construction Status", CONSTRUCTION_STATUS_OPTIONS, key="all_proj_const")
+            bed_f = st.multiselect("Bedrooms", BEDROOM_OPTIONS, key="all_proj_bed")
 
     filtered = filter_projects(
         projects,
@@ -108,41 +104,46 @@ def render_all_projects() -> None:
 
     st.caption(f"Showing {len(filtered)} of {len(projects)} projects")
 
+    if not filtered:
+        st.info("No projects match your current filters.")
+        return
+
     if view_mode == "Table":
         rows = [
             {
-                "ID": p["id"],
                 "Project": p["name"],
                 "Community": display_or_unverified(p.get("community")),
                 "Property Type": display_or_unverified(p.get("project_type")),
+                "Bedrooms": display_or_unverified(p.get("bedroom_list")),
                 "Starting Price": format_aed(p.get("starting_price")),
-                "Sales Status": p.get("sales_status"),
-                "Construction Status": p.get("construction_status"),
+                "Payment Plan": display_or_unverified(p.get("primary_payment_plan")),
                 "Handover": display_or_unverified(p.get("expected_handover_date")),
-                "Configs": p.get("config_count", 0),
+                "Sales Status": p.get("sales_status"),
+                "Construction": p.get("construction_status"),
+                "Amenities": p.get("amenity_count", 0),
                 "Last Verified": display_or_unverified(p.get("info_last_verified")),
             }
             for p in filtered
         ]
-        st.dataframe(pd.DataFrame(rows), use_container_width=True, hide_index=True)
+        st.dataframe(pd.DataFrame(rows), width="stretch", hide_index=True)
 
-        sel_cols = st.columns([2, 1])
+        sel_cols = st.columns([2.5, 1])
         with sel_cols[0]:
             proj_choice = st.selectbox(
                 "Select a project to open its complete profile",
                 options=[p["id"] for p in filtered],
                 format_func=lambda pid: next((x["name"] for x in filtered if x["id"] == pid), str(pid)),
+                label_visibility="collapsed",
                 key="all_proj_table_select",
             )
         with sel_cols[1]:
-            st.markdown("<div style='height:1.7rem;'></div>", unsafe_allow_html=True)
-            if st.button("Open Complete Profile →", type="primary", use_container_width=True, key="all_proj_table_btn"):
+            if st.button("Open Complete Profile →", type="primary", width="stretch", key="all_proj_table_btn"):
                 st.session_state["selected_project_id"] = proj_choice
                 st.session_state["current_page"] = "Project Profile"
                 st.rerun()
     else:
         for i in range(0, len(filtered), 2):
-            cols = st.columns(2, gap="large")
+            cols = st.columns(2, gap="medium")
             for idx, col in enumerate(cols):
                 if i + idx < len(filtered):
                     with col:
@@ -164,7 +165,7 @@ def render_project_profile() -> None:
     # Navigation bar & project switcher
     nav1, nav2, nav3 = st.columns([1.2, 2.5, 1.3])
     with nav1:
-        if st.button("← Back to Dashboard", use_container_width=True, key="prof_back_dash"):
+        if st.button("← Back to Dashboard", width="stretch", key="prof_back_dash"):
             st.session_state["current_page"] = "Dashboard"
             st.rerun()
     with nav2:
@@ -180,7 +181,7 @@ def render_project_profile() -> None:
             st.session_state["selected_project_id"] = chosen_id
             st.rerun()
     with nav3:
-        if st.button("All Projects Directory", use_container_width=True, key="prof_back_all"):
+        if st.button("All Projects Directory", width="stretch", key="prof_back_all"):
             st.session_state["current_page"] = "All Projects"
             st.rerun()
 
@@ -194,7 +195,7 @@ def render_project_profile() -> None:
     with top_l:
         resolved_img = resolve_upload_path(project.get("image_path"))
         if resolved_img is not None:
-            st.image(str(resolved_img), use_container_width=True)
+            st.image(str(resolved_img), width="stretch")
         else:
             st.info("No cover photo uploaded yet.")
         with st.expander("📷 Upload / Replace Cover Photo"):
@@ -420,7 +421,7 @@ def render_project_profile() -> None:
                 }
                 for c in configs
             ]
-            st.dataframe(pd.DataFrame(cfg_table), use_container_width=True, hide_index=True)
+            st.dataframe(pd.DataFrame(cfg_table), width="stretch", hide_index=True)
 
             with st.expander("✏️ Edit or Delete an Existing Unit Configuration"):
                 selected_cfg_id = st.selectbox(
@@ -581,7 +582,7 @@ def render_project_profile() -> None:
                     edited_inst = st.data_editor(
                         inst_df,
                         num_rows="dynamic",
-                        use_container_width=True,
+                        width="stretch",
                         key=f"inst_editor_{plan['id']}",
                     )
 

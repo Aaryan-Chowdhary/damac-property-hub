@@ -1,8 +1,7 @@
-"""Main Dashboard page for DAMAC Property Hub."""
+"""Main Dashboard — Sleek Real Estate Inventory Command Center."""
 
 from __future__ import annotations
 
-import os
 from typing import Any, Dict, List
 
 import pandas as pd
@@ -27,11 +26,12 @@ def open_project_profile(project_id: int) -> None:
     st.rerun()
 
 
-def render_project_card(project: Dict[str, Any], key_prefix: str = "dash") -> None:
-    """Render a luxury dark-navy & gold project card with click-to-open action."""
-    resolved_img = resolve_upload_path(project.get("image_path"))
-    if resolved_img is not None:
-        st.image(str(resolved_img), use_container_width=True)
+def render_project_card(project: Dict[str, Any], key_prefix: str = "dash", show_image: bool = True) -> None:
+    """Render a compact, scannable inventory project card."""
+    if show_image:
+        resolved_img = resolve_upload_path(project.get("image_path"))
+        if resolved_img is not None:
+            st.image(str(resolved_img), width="stretch")
 
     price_val = project.get("starting_price") or project.get("min_config_price")
     price_text = format_aed(price_val, fallback="Price: Not verified")
@@ -44,27 +44,38 @@ def render_project_card(project: Dict[str, Any], key_prefix: str = "dash") -> No
     location_str = display_or_unverified(project.get("community") or project.get("exact_location"))
     ptype_str = display_or_unverified(project.get("project_type"))
     handover_str = display_or_unverified(project.get("expected_handover_date"))
-    updated_str = (project.get("updated_at") or "")[:10] or "Not verified"
+    beds_str = display_or_unverified(project.get("bedroom_list"))
+    plan_str = display_or_unverified(project.get("primary_payment_plan"))
 
     st.markdown(
         f"""
         <div class="project-card">
             <div class="project-card-body">
-                <div class="project-card-title">{project['name']}</div>
-                <div class="project-card-loc">📍 {location_str}</div>
+                <div class="project-card-head">
+                    <div>
+                        <div class="project-card-title">{project['name']}</div>
+                        <div class="project-card-loc">📍 {location_str}</div>
+                    </div>
+                    <div class="project-price">{price_text}</div>
+                </div>
                 <div class="badge-row">{sales_badge} {const_badge}</div>
-                <div class="project-price">{price_text}</div>
-                <div class="project-meta-row">
-                    <span class="project-meta-label">Property Type</span>
-                    <span>{ptype_str}</span>
-                </div>
-                <div class="project-meta-row">
-                    <span class="project-meta-label">Handover</span>
-                    <span>{handover_str}</span>
-                </div>
-                <div class="project-meta-row" style="border-bottom:none;">
-                    <span class="project-meta-label">Last Updated</span>
-                    <span>{updated_str}</span>
+                <div class="inv-grid">
+                    <div>
+                        <div class="inv-cell-label">Property Type</div>
+                        <div class="inv-cell-val">{ptype_str}</div>
+                    </div>
+                    <div>
+                        <div class="inv-cell-label">Bedrooms</div>
+                        <div class="inv-cell-val">{beds_str}</div>
+                    </div>
+                    <div>
+                        <div class="inv-cell-label">Handover</div>
+                        <div class="inv-cell-val">{handover_str}</div>
+                    </div>
+                    <div>
+                        <div class="inv-cell-label">Payment Plan</div>
+                        <div class="inv-cell-val">{plan_str}</div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -73,9 +84,9 @@ def render_project_card(project: Dict[str, Any], key_prefix: str = "dash") -> No
     )
 
     if st.button(
-        f"Open {project['name']} Profile →",
+        f"Open {project['name']} →",
         key=f"{key_prefix}_open_proj_{project['id']}",
-        use_container_width=True,
+        width="stretch",
         type="primary",
     ):
         open_project_profile(project["id"])
@@ -151,35 +162,30 @@ def filter_projects(
 
 
 def render() -> None:
-    """Render the Main Dashboard page."""
+    """Render the compact, inventory-style Main Dashboard."""
     render_hero(
-        "PRIVATE PORTFOLIO INTELLIGENCE",
+        "DAMAC PROPERTIES  •  DUBAI PORTFOLIO",
         "DAMAC PROPERTY HUB",
-        "Centralized command center for verified DAMAC Properties developments, pricing, unit configurations, and documents.",
+        "Live project inventory, verified starting prices, unit configurations, payment plans, and brochures.",
     )
 
     metrics = get_dashboard_metrics()
     projects = get_all_projects()
 
-    # Top KPI Strip
+    # Slim 6-card KPI Strip
     c1, c2, c3, c4, c5, c6 = st.columns(6)
     kpis = [
-        (c1, "Total Projects", str(metrics["total_projects"]), "Tracked in SQLite"),
+        (c1, "Total Projects", str(metrics["total_projects"]), "Active portfolio"),
         (c2, "Off-Plan", str(metrics["off_plan_projects"]), "Active launches"),
-        (c3, "Ready to Move In", str(metrics["ready_projects"]), "Ready / Completed"),
-        (c4, "Under Construction", str(metrics["under_construction_projects"]), "Active build / near completion"),
+        (c3, "Ready", str(metrics["ready_projects"]), "Move-in / Completed"),
+        (c4, "Under Build", str(metrics["under_construction_projects"]), "Active construction"),
         (
             c5,
-            "Available Units",
+            "Avail. Units",
             str(metrics["total_available_units"]),
-            "Verified live inventory" if metrics["total_available_units"] > 0 else "0 verified (awaiting sheet)",
+            "Verified inventory" if metrics["total_available_units"] > 0 else "Awaiting unit sheets",
         ),
-        (
-            c6,
-            "Recently Updated",
-            str(len(projects[:4])),
-            projects[0]["name"] if projects else "None",
-        ),
+        (c6, "Latest Update", projects[0]["name"] if projects else "None", (projects[0]["updated_at"][:10]) if projects else ""),
     ]
     for col, label, val, note in kpis:
         with col:
@@ -194,53 +200,39 @@ def render() -> None:
                 unsafe_allow_html=True,
             )
 
-    st.markdown("<div style='height:1rem;'></div>", unsafe_allow_html=True)
+    st.markdown("<div style='height:0.65rem;'></div>", unsafe_allow_html=True)
 
-    # Search & Filter Controls
-    with st.expander("🔍 Search & Filter Portfolio", expanded=True):
-        f_col1, f_col2, f_col3 = st.columns([2, 1.5, 1.5])
-        with f_col1:
-            search_q = st.text_input(
-                "Search projects",
-                placeholder="Search by name, community, location, or description...",
-                key="dash_search",
-            )
-        with f_col2:
-            sales_f = st.multiselect(
-                "Sales Status",
-                options=SALES_STATUS_OPTIONS,
-                default=[],
-                key="dash_sales_filter",
-            )
-        with f_col3:
-            const_f = st.multiselect(
-                "Construction Status",
-                options=CONSTRUCTION_STATUS_OPTIONS,
-                default=[],
-                key="dash_const_filter",
-            )
+    # Compact Single-Row Inventory Filter Bar + Popover for Advanced Filters
+    all_locations = sorted({p.get("community") or "Not verified" for p in projects})
+    verified_prices = [
+        float(p.get("starting_price") or p.get("min_config_price"))
+        for p in projects
+        if (p.get("starting_price") or p.get("min_config_price"))
+    ]
+    max_known_price = int(max(verified_prices)) if verified_prices else 10_000_000
+    slider_max = max(max_known_price, 10_000_000)
 
-        f_col4, f_col5, f_col6 = st.columns([1.4, 1.4, 1.4])
-        all_locations = sorted({p.get("community") or "Not verified" for p in projects})
-        with f_col4:
-            loc_f = st.multiselect("Location / Community", options=all_locations, default=[], key="dash_loc_filter")
-        with f_col5:
-            ptype_f = st.multiselect("Property Type", options=PROPERTY_TYPE_OPTIONS, default=[], key="dash_ptype_filter")
-        with f_col6:
-            bed_f = st.multiselect("Bedrooms", options=BEDROOM_OPTIONS, default=[], key="dash_bed_filter")
-
-        verified_prices = [
-            float(p.get("starting_price") or p.get("min_config_price"))
-            for p in projects
-            if (p.get("starting_price") or p.get("min_config_price"))
-        ]
-        max_known_price = int(max(verified_prices)) if verified_prices else 10_000_000
-        slider_max = max(max_known_price, 10_000_000)
-
-        p_col1, p_col2 = st.columns([2.2, 1])
-        with p_col1:
+    tb1, tb2, tb3, tb4, tb5 = st.columns([2.2, 1.3, 1.3, 1.1, 1.0])
+    with tb1:
+        search_q = st.text_input(
+            "Search",
+            placeholder="🔍 Search project, community, or type...",
+            label_visibility="collapsed",
+            key="dash_search",
+        )
+    with tb2:
+        loc_f = st.multiselect("Community", options=all_locations, placeholder="Community", label_visibility="collapsed", key="dash_loc_filter")
+    with tb3:
+        ptype_f = st.multiselect("Property Type", options=PROPERTY_TYPE_OPTIONS, placeholder="Property Type", label_visibility="collapsed", key="dash_ptype_filter")
+    with tb4:
+        view_mode = st.selectbox("Layout", ["Inventory Grid", "Broker Table"], label_visibility="collapsed", key="dash_view_mode")
+    with tb5:
+        with st.popover("⚙️ Filters", width="stretch"):
+            sales_f = st.multiselect("Sales Status", options=SALES_STATUS_OPTIONS, key="dash_sales_filter")
+            const_f = st.multiselect("Construction Status", options=CONSTRUCTION_STATUS_OPTIONS, key="dash_const_filter")
+            bed_f = st.multiselect("Bedrooms", options=BEDROOM_OPTIONS, key="dash_bed_filter")
             price_range = st.slider(
-                "Starting Price Range (AED)",
+                "Starting Price (AED)",
                 min_value=0,
                 max_value=slider_max,
                 value=(0, slider_max),
@@ -248,13 +240,7 @@ def render() -> None:
                 format="AED %d",
                 key="dash_price_slider",
             )
-        with p_col2:
-            st.markdown("<div style='height:1.65rem;'></div>", unsafe_allow_html=True)
-            include_unverified = st.checkbox(
-                "Include projects with unverified price",
-                value=True,
-                key="dash_include_unverified_price",
-            )
+            include_unverified = st.checkbox("Include unverified prices", value=True, key="dash_include_unverified_price")
 
     filtered = filter_projects(
         projects,
@@ -268,42 +254,54 @@ def render() -> None:
         include_unverified_price=include_unverified,
     )
 
-    hdr_col1, hdr_col2 = st.columns([3, 1])
-    with hdr_col1:
-        st.subheader(f"Featured & Active Projects ({len(filtered)} shown)")
-    with hdr_col2:
-        if st.button("➕ Add New Project", use_container_width=True, key="dash_quick_add"):
+    hdr_l, hdr_r = st.columns([3.2, 1])
+    with hdr_l:
+        st.markdown(f"#### Project Inventory ({len(filtered)} of {len(projects)})")
+    with hdr_r:
+        if st.button("➕ Add New Project", width="stretch", key="dash_quick_add"):
             st.session_state["current_page"] = "Add New Project"
             st.rerun()
 
     if not filtered:
-        st.info("No projects match your current search and filter criteria. Try clearing one or more filters.")
+        st.info("No projects match your filters. Adjust search or reset filters inside ⚙️ Filters.")
+        return
+
+    if view_mode == "Broker Table":
+        inv_rows = [
+            {
+                "Project": p["name"],
+                "Community": display_or_unverified(p.get("community")),
+                "Type": display_or_unverified(p.get("project_type")),
+                "Bedrooms": display_or_unverified(p.get("bedroom_list")),
+                "Starting Price": format_aed(p.get("starting_price") or p.get("min_config_price")),
+                "Payment Plan": display_or_unverified(p.get("primary_payment_plan")),
+                "Handover": display_or_unverified(p.get("expected_handover_date")),
+                "Sales Status": p.get("sales_status"),
+                "Construction": p.get("construction_status"),
+                "Amenities": p.get("amenity_count", 0),
+                "Verified": display_or_unverified(p.get("info_last_verified")),
+            }
+            for p in filtered
+        ]
+        st.dataframe(pd.DataFrame(inv_rows), width="stretch", hide_index=True)
+
+        # Quick-open bar for table rows
+        q1, q2 = st.columns([2.5, 1])
+        with q1:
+            sel_pid = st.selectbox(
+                "Quick Open Project Profile",
+                options=[p["id"] for p in filtered],
+                format_func=lambda pid: next(x["name"] for x in filtered if x["id"] == pid),
+                label_visibility="collapsed",
+                key="dash_table_open_sel",
+            )
+        with q2:
+            if st.button("Open Selected Profile →", type="primary", width="stretch", key="dash_table_open_btn"):
+                open_project_profile(sel_pid)
     else:
         for i in range(0, len(filtered), 2):
-            cols = st.columns(2, gap="large")
+            cols = st.columns(2, gap="medium")
             for idx, col in enumerate(cols):
                 if i + idx < len(filtered):
                     with col:
-                        render_project_card(filtered[i + idx], key_prefix="dash")
-
-    st.markdown("<div style='height:1rem;'></div>", unsafe_allow_html=True)
-
-    # Recently Updated Summary
-    with st.expander("🕒 Recently Updated Projects Log", expanded=False):
-        if projects:
-            recent_rows = [
-                {
-                    "Project": p["name"],
-                    "Community": display_or_unverified(p.get("community")),
-                    "Published Starting Price": format_aed(p.get("starting_price")),
-                    "Sales Status": p.get("sales_status"),
-                    "Construction Status": p.get("construction_status"),
-                    "Handover": display_or_unverified(p.get("expected_handover_date")),
-                    "Last Verified": display_or_unverified(p.get("info_last_verified")),
-                    "Last Updated": p.get("updated_at"),
-                }
-                for p in projects[:8]
-            ]
-            st.dataframe(pd.DataFrame(recent_rows), use_container_width=True, hide_index=True)
-        else:
-            st.info("No projects available yet.")
+                        render_project_card(filtered[i + idx], key_prefix="dash", show_image=True)

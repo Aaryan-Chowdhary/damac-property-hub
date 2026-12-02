@@ -92,7 +92,7 @@ def render() -> None:
             xaxis_title="Date",
             legend_title="Project & Configuration",
         )
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
 
         st.subheader(f"Price History Log ({len(df)} records)")
         display_df = df.copy()
@@ -103,7 +103,7 @@ def render() -> None:
         display_df["Change (AED)"] = display_df["Change (AED)"].apply(
             lambda v: f"{v:+,.0f} AED" if pd.notna(v) else "—"
         )
-        st.dataframe(display_df, use_container_width=True, hide_index=True)
+        st.dataframe(display_df, width="stretch", hide_index=True)
     else:
         st.info("No price history records match your filters.")
 

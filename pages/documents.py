@@ -101,7 +101,7 @@ def render() -> None:
             for d in filtered
         ]
     )
-    st.dataframe(summary_df, use_container_width=True, hide_index=True)
+    st.dataframe(summary_df, width="stretch", hide_index=True)
 
     for doc in filtered:
         with st.expander(f"📄 {doc['project_name']} — [{doc['category']}] {doc['title']}"):

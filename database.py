@@ -354,7 +354,9 @@ def get_all_projects(db_path: Path = DB_PATH) -> List[Dict[str, Any]]:
                    (SELECT COUNT(*) FROM individual_units iu WHERE iu.project_id = p.id) AS total_inventory_units,
                    (SELECT COUNT(*) FROM individual_units iu WHERE iu.project_id = p.id AND iu.availability = 'Available') AS inventory_available_units,
                    (SELECT GROUP_CONCAT(DISTINCT uc.bedrooms) FROM unit_configurations uc WHERE uc.project_id = p.id) AS bedroom_list,
-                   (SELECT GROUP_CONCAT(DISTINCT uc.property_type) FROM unit_configurations uc WHERE uc.project_id = p.id) AS config_property_types
+                   (SELECT GROUP_CONCAT(DISTINCT uc.property_type) FROM unit_configurations uc WHERE uc.project_id = p.id) AS config_property_types,
+                   (SELECT pp.plan_name FROM payment_plans pp WHERE pp.project_id = p.id ORDER BY pp.id ASC LIMIT 1) AS primary_payment_plan,
+                   (SELECT COUNT(*) FROM project_amenities pa WHERE pa.project_id = p.id) AS amenity_count
             FROM projects p
             ORDER BY p.updated_at DESC, p.name ASC
             """
@@ -962,14 +964,37 @@ def get_all_amenities(db_path: Path = DB_PATH) -> List[Dict[str, Any]]:
     with get_connection(db_path) as conn:
         rows = conn.execute(
             """
-            SELECT a.*, COUNT(pa.project_id) AS project_count
+            SELECT a.*,
+                   COUNT(DISTINCT p.id) AS project_count,
+                   GROUP_CONCAT(p.id || '::' || p.name, '||') AS linked_projects_raw
             FROM amenities a
             LEFT JOIN project_amenities pa ON pa.amenity_id = a.id
+            LEFT JOIN projects p ON p.id = pa.project_id
             GROUP BY a.id
             ORDER BY a.category ASC, a.name ASC
             """
         ).fetchall()
-    return _rows_to_dicts(rows)
+    results: List[Dict[str, Any]] = []
+    for row in rows:
+        item = dict(row)
+        raw = item.pop("linked_projects_raw", None) or ""
+        linked: List[Dict[str, Any]] = []
+        seen_ids = set()
+        for entry in raw.split("||"):
+            if "::" in entry:
+                pid_str, pname = entry.split("::", 1)
+                try:
+                    pid = int(pid_str)
+                except ValueError:
+                    continue
+                if pid not in seen_ids:
+                    seen_ids.add(pid)
+                    linked.append({"id": pid, "name": pname})
+        linked.sort(key=lambda x: x["name"])
+        item["linked_projects"] = linked
+        item["linked_project_names"] = ", ".join(x["name"] for x in linked)
+        results.append(item)
+    return results
 
 
 def create_or_get_amenity(

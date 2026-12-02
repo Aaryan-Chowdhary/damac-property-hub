@@ -223,6 +223,17 @@ def test_online_research_extraction_and_missing_fields():
     assert any("Live Individual Unit Availability" in m for m in ext["missing_fields"])
 
 
+def test_amenities_linked_project_names(temp_db: Path):
+    seed_initial_projects(db_path=temp_db)
+    amenities = db.get_all_amenities(db_path=temp_db)
+    pools = [a for a in amenities if a["category"] == "Swimming pools"]
+    assert len(pools) >= 5
+    aurora = next(a for a in pools if a["name"] == "Aurora Pool")
+    assert aurora["project_count"] == 1
+    assert "SAFA GATE" in aurora["linked_project_names"]
+    assert aurora["linked_projects"][0]["name"] == "SAFA GATE"
+
+
 def test_streamlit_all_pages_render():
     from streamlit.testing.v1 import AppTest
 

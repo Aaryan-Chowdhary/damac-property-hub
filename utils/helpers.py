@@ -123,7 +123,7 @@ def render_document_preview(doc: Dict[str, Any]) -> None:
     )
 
     if ext in {".png", ".jpg", ".jpeg", ".webp", ".gif"}:
-        st.image(file_bytes, caption=doc.get("title") or file_name, use_container_width=True)
+        st.image(file_bytes, caption=doc.get("title") or file_name, width="stretch")
     elif ext == ".pdf":
         try:
             pdf = pymupdf.open(stream=file_bytes, filetype="pdf")
@@ -133,7 +133,7 @@ def render_document_preview(doc: Dict[str, Any]) -> None:
             for idx in range(max_preview):
                 page = pdf[idx]
                 pix = page.get_pixmap(dpi=130)
-                st.image(pix.tobytes("png"), caption=f"Page {idx + 1} of {total_pages}", use_container_width=True)
+                st.image(pix.tobytes("png"), caption=f"Page {idx + 1} of {total_pages}", width="stretch")
             if total_pages > 3:
                 st.info(f"Showing first 3 of {total_pages} pages. Download the PDF to view all pages.")
             pdf.close()

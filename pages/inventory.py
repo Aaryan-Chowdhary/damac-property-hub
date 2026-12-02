@@ -42,18 +42,21 @@ def render() -> None:
     proj_name_to_id = {p["name"]: p["id"] for p in projects}
     units = get_individual_units()
 
-    # Filters
-    with st.expander("🔍 Filter Unit Inventory", expanded=True):
-        fc1, fc2, fc3 = st.columns(3)
-        with fc1:
-            f_proj = st.multiselect("Project", options=[p["name"] for p in projects], key="inv_f_proj")
-            f_bed = st.multiselect("Bedrooms", options=BEDROOM_OPTIONS, key="inv_f_bed")
-        with fc2:
-            f_ptype = st.multiselect("Property Type", options=PROPERTY_TYPE_OPTIONS, key="inv_f_ptype")
-            f_avail = st.multiselect("Availability", options=UNIT_AVAILABILITY_OPTIONS, key="inv_f_avail")
-        with fc3:
-            max_price = int(max([u["selling_price_aed"] for u in units if u.get("selling_price_aed")] or [20_000_000]))
-            max_area = int(max([u["area_sqft"] for u in units if u.get("area_sqft")] or [15_000]))
+    # Compact 1-row Filter Toolbar + Popover
+    max_price = int(max([u["selling_price_aed"] for u in units if u.get("selling_price_aed")] or [20_000_000]))
+    max_area = int(max([u["area_sqft"] for u in units if u.get("area_sqft")] or [15_000]))
+
+    f1, f2, f3, f4, f5 = st.columns([1.4, 1.1, 1.1, 1.1, 1.0])
+    with f1:
+        f_proj = st.multiselect("Project", options=[p["name"] for p in projects], placeholder="All Projects", label_visibility="collapsed", key="inv_f_proj")
+    with f2:
+        f_bed = st.multiselect("Bedrooms", options=BEDROOM_OPTIONS, placeholder="Bedrooms", label_visibility="collapsed", key="inv_f_bed")
+    with f3:
+        f_ptype = st.multiselect("Property Type", options=PROPERTY_TYPE_OPTIONS, placeholder="Type", label_visibility="collapsed", key="inv_f_ptype")
+    with f4:
+        f_avail = st.multiselect("Availability", options=UNIT_AVAILABILITY_OPTIONS, placeholder="Availability", label_visibility="collapsed", key="inv_f_avail")
+    with f5:
+        with st.popover("⚙️ Budget & Area", width="stretch"):
             f_budget = st.slider("Budget Range (AED)", 0, max(max_price, 20_000_000), (0, max(max_price, 20_000_000)), step=50_000, key="inv_f_budget")
             f_area = st.slider("Area Range (sq. ft.)", 0, max(max_area, 15_000), (0, max(max_area, 15_000)), step=50, key="inv_f_area")
 
@@ -105,7 +108,7 @@ def render() -> None:
                 for u in filtered_units
             ]
         )
-        st.dataframe(df_view, use_container_width=True, hide_index=True)
+        st.dataframe(df_view, width="stretch", hide_index=True)
 
         # Export Buttons
         ex1, ex2, _ = st.columns([1, 1, 2])
@@ -114,14 +117,14 @@ def render() -> None:
             data=df_view.to_csv(index=False).encode("utf-8"),
             file_name="damac_unit_inventory.csv",
             mime="text/csv",
-            use_container_width=True,
+            width="stretch",
         )
         ex2.download_button(
             "⬇ Export Filtered Excel (.xlsx)",
             data=dataframe_to_excel_bytes(df_view),
             file_name="damac_unit_inventory.xlsx",
             mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-            use_container_width=True,
+            width="stretch",
         )
     else:
         st.info(
@@ -262,7 +265,7 @@ def render() -> None:
                     st.error(e)
             elif parsed_df is not None:
                 st.write(f"Preview ({len(parsed_df)} rows detected):")
-                st.dataframe(parsed_df.head(20), use_container_width=True, hide_index=True)
+                st.dataframe(parsed_df.head(20), width="stretch", hide_index=True)
 
                 if st.button("✅ Confirm & Import Rows into SQLite", type="primary", key="confirm_inv_import"):
                     imported = 0

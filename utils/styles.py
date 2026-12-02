@@ -1,4 +1,4 @@
-"""Premium Dark Navy & Gold styling, badges, and bespoke placeholder card generator."""
+"""Fast, compact Dark Navy & Gold styling, badges, and project cover image generator."""
 
 from __future__ import annotations
 
@@ -13,40 +13,42 @@ from database import BASE_DIR, PROJECTS_UPLOADS_DIR, ensure_directories
 
 
 def inject_custom_css() -> None:
-    """Inject luxury dark navy & gold CSS styling across the Streamlit app."""
+    """Inject lightweight, responsive dark navy & gold inventory styling."""
     st.markdown(
         """
         <style>
-        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
-
         :root {
             --navy-950: #050A17;
-            --navy-900: #070E1F;
-            --navy-800: #0F1B38;
+            --navy-900: #081024;
+            --navy-800: #0E1A36;
             --navy-700: #16264D;
-            --navy-600: #1F3466;
             --gold-500: #D4AF37;
-            --gold-400: #E8C75A;
             --gold-300: #F5DC87;
-            --gold-600: #A88620;
             --text-primary: #F4F6FA;
-            --text-muted: #A3B2CC;
+            --text-muted: #9EB0CE;
             --border-gold: rgba(212, 175, 55, 0.28);
-            --border-subtle: rgba(163, 178, 204, 0.16);
+            --border-subtle: rgba(158, 176, 206, 0.16);
         }
 
         html, body, [class*="css"] {
-            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
             color: var(--text-primary);
         }
 
         .stApp {
-            background: radial-gradient(circle at top right, #122146 0%, #070E1F 48%, #050A17 100%);
+            background: linear-gradient(180deg, #0A142D 0%, #070E1F 55%, #050A17 100%);
         }
 
-        /* Sidebar styling */
+        /* Tighter, cleaner main canvas spacing */
+        .block-container {
+            padding-top: 1.25rem !important;
+            padding-bottom: 1.75rem !important;
+            max-width: 1380px;
+        }
+
+        /* Sidebar */
         [data-testid="stSidebar"] {
-            background: linear-gradient(180deg, #091229 0%, #050A17 100%);
+            background: #070E20;
             border-right: 1px solid var(--border-gold);
         }
 
@@ -57,10 +59,10 @@ def inject_custom_css() -> None:
             background: transparent;
             border: 1px solid transparent;
             color: #C7D2E6;
-            border-radius: 10px;
-            padding: 0.62rem 0.9rem;
+            border-radius: 8px;
+            padding: 0.48rem 0.78rem;
+            font-size: 0.88rem;
             font-weight: 500;
-            transition: all 0.2s ease;
         }
 
         [data-testid="stSidebar"] .stButton > button:hover {
@@ -70,41 +72,39 @@ def inject_custom_css() -> None:
         }
 
         [data-testid="stSidebar"] .stButton > button[kind="primary"] {
-            background: linear-gradient(135deg, rgba(212, 175, 55, 0.22), rgba(212, 175, 55, 0.08));
-            border: 1px solid rgba(212, 175, 55, 0.58);
+            background: rgba(212, 175, 55, 0.18);
+            border: 1px solid rgba(212, 175, 55, 0.55);
             color: #F5DC87;
             font-weight: 700;
-            box-shadow: 0 4px 16px rgba(212, 175, 55, 0.14);
         }
 
-        /* Headings */
-        h1, h2, .brand-serif {
-            font-family: 'Playfair Display', Georgia, serif !important;
+        h1, h2 {
+            font-family: 'Georgia', 'Times New Roman', serif !important;
             letter-spacing: 0.01em;
         }
 
-        /* Top Hero Banner */
+        /* Slim Compact Page Header */
         .hub-hero {
-            background: linear-gradient(135deg, rgba(22, 38, 77, 0.94) 0%, rgba(11, 20, 44, 0.96) 100%);
-            border: 1px solid rgba(212, 175, 55, 0.36);
-            border-radius: 16px;
-            padding: 1.35rem 1.65rem;
-            margin-bottom: 1.25rem;
-            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+            background: rgba(14, 26, 54, 0.92);
+            border: 1px solid rgba(212, 175, 55, 0.32);
+            border-left: 4px solid #D4AF37;
+            border-radius: 12px;
+            padding: 0.85rem 1.2rem;
+            margin-bottom: 0.9rem;
         }
 
         .hub-eyebrow {
             color: #D4AF37;
-            font-size: 0.74rem;
+            font-size: 0.7rem;
             font-weight: 700;
-            letter-spacing: 0.18em;
+            letter-spacing: 0.16em;
             text-transform: uppercase;
-            margin-bottom: 0.25rem;
+            margin-bottom: 0.15rem;
         }
 
         .hub-title {
-            font-family: 'Playfair Display', Georgia, serif;
-            font-size: 1.95rem;
+            font-family: 'Georgia', serif;
+            font-size: 1.5rem;
             font-weight: 700;
             color: #FFFFFF;
             margin: 0;
@@ -112,52 +112,52 @@ def inject_custom_css() -> None:
         }
 
         .hub-subtitle {
-            color: #A9B8D4;
-            font-size: 0.94rem;
-            margin-top: 0.35rem;
+            color: #A6B6D2;
+            font-size: 0.84rem;
+            margin-top: 0.2rem;
         }
 
-        /* KPI Cards */
+        /* Compact KPI Strip */
         .kpi-card {
-            background: linear-gradient(160deg, rgba(18, 32, 68, 0.92), rgba(10, 18, 40, 0.95));
-            border: 1px solid rgba(212, 175, 55, 0.25);
-            border-radius: 14px;
-            padding: 1rem 1.15rem;
-            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28);
+            background: rgba(14, 26, 54, 0.88);
+            border: 1px solid rgba(212, 175, 55, 0.24);
+            border-radius: 10px;
+            padding: 0.65rem 0.85rem;
             height: 100%;
         }
 
         .kpi-label {
-            color: #9FB0CF;
-            font-size: 0.76rem;
-            font-weight: 600;
+            color: #96A9CA;
+            font-size: 0.7rem;
+            font-weight: 700;
             text-transform: uppercase;
-            letter-spacing: 0.08em;
-            margin-bottom: 0.35rem;
+            letter-spacing: 0.07em;
+            margin-bottom: 0.18rem;
         }
 
         .kpi-value {
             color: #F5DC87;
-            font-size: 1.7rem;
+            font-size: 1.38rem;
             font-weight: 700;
             line-height: 1.15;
         }
 
         .kpi-note {
             color: #7D91B5;
-            font-size: 0.76rem;
-            margin-top: 0.3rem;
+            font-size: 0.72rem;
+            margin-top: 0.18rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
-        /* Project Cards */
+        /* Sleek Inventory Cards */
         .project-card {
-            background: linear-gradient(180deg, rgba(16, 29, 62, 0.95) 0%, rgba(10, 19, 42, 0.98) 100%);
-            border: 1px solid rgba(212, 175, 55, 0.26);
-            border-radius: 16px;
+            background: rgba(13, 24, 51, 0.95);
+            border: 1px solid rgba(212, 175, 55, 0.25);
+            border-radius: 12px;
             overflow: hidden;
-            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.34);
-            margin-bottom: 0.65rem;
-            transition: transform 0.2s ease, border-color 0.2s ease;
+            margin-bottom: 0.45rem;
         }
 
         .project-card:hover {
@@ -165,136 +165,154 @@ def inject_custom_css() -> None:
         }
 
         .project-card-body {
-            padding: 1rem 1.15rem 1.1rem 1.15rem;
+            padding: 0.8rem 0.95rem 0.85rem 0.95rem;
+        }
+
+        .project-card-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 0.5rem;
         }
 
         .project-card-title {
-            font-family: 'Playfair Display', Georgia, serif;
-            font-size: 1.32rem;
+            font-family: 'Georgia', serif;
+            font-size: 1.16rem;
             font-weight: 700;
             color: #FFFFFF;
-            margin: 0 0 0.22rem 0;
+            margin: 0;
         }
 
         .project-card-loc {
-            color: #A9B8D4;
-            font-size: 0.85rem;
-            margin-bottom: 0.65rem;
+            color: #9EB0CE;
+            font-size: 0.8rem;
+            margin: 0.15rem 0 0.45rem 0;
         }
 
         .project-price {
             color: #F3D06B;
-            font-size: 1.08rem;
+            font-size: 0.98rem;
             font-weight: 700;
-            margin: 0.45rem 0 0.6rem 0;
+            white-space: nowrap;
         }
 
-        .project-meta-row {
-            display: flex;
-            justify-content: space-between;
-            font-size: 0.82rem;
-            color: #C7D2E6;
-            padding: 0.24rem 0;
-            border-bottom: 1px solid rgba(163, 178, 204, 0.1);
+        .inv-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.35rem 0.75rem;
+            margin-top: 0.55rem;
+            padding-top: 0.5rem;
+            border-top: 1px solid rgba(158, 176, 206, 0.12);
+            font-size: 0.78rem;
         }
 
-        .project-meta-label {
-            color: #8CA0C4;
+        .inv-cell-label {
+            color: #7E92B6;
+            font-size: 0.69rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
         }
 
-        /* Status Badges */
+        .inv-cell-val {
+            color: #E2E8F4;
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Compact Card Cover Image height */
+        [data-testid="stImage"] img {
+            border-radius: 10px;
+            max-height: 155px;
+            object-fit: cover;
+        }
+
+        /* Badges */
         .badge-row {
             display: flex;
             flex-wrap: wrap;
-            gap: 0.4rem;
-            margin: 0.55rem 0 0.35rem 0;
+            gap: 0.32rem;
+            margin: 0.32rem 0 0.25rem 0;
         }
 
         .badge {
             display: inline-block;
-            padding: 0.2rem 0.58rem;
+            padding: 0.14rem 0.5rem;
             border-radius: 999px;
-            font-size: 0.72rem;
+            font-size: 0.69rem;
             font-weight: 600;
-            letter-spacing: 0.02em;
         }
 
         .badge-gold {
-            background: rgba(212, 175, 55, 0.16);
+            background: rgba(212, 175, 55, 0.15);
             color: #F5DC87;
-            border: 1px solid rgba(212, 175, 55, 0.45);
+            border: 1px solid rgba(212, 175, 55, 0.42);
         }
 
         .badge-green {
-            background: rgba(34, 197, 94, 0.15);
+            background: rgba(34, 197, 94, 0.14);
             color: #86EFAC;
-            border: 1px solid rgba(34, 197, 94, 0.4);
+            border: 1px solid rgba(34, 197, 94, 0.38);
         }
 
         .badge-blue {
-            background: rgba(59, 130, 246, 0.18);
+            background: rgba(59, 130, 246, 0.16);
             color: #93C5FD;
-            border: 1px solid rgba(59, 130, 246, 0.42);
+            border: 1px solid rgba(59, 130, 246, 0.4);
         }
 
         .badge-amber {
-            background: rgba(245, 158, 11, 0.16);
+            background: rgba(245, 158, 11, 0.15);
             color: #FCD34D;
-            border: 1px solid rgba(245, 158, 11, 0.42);
+            border: 1px solid rgba(245, 158, 11, 0.4);
         }
 
         .badge-red {
-            background: rgba(239, 68, 68, 0.16);
+            background: rgba(239, 68, 68, 0.15);
             color: #FCA5A5;
-            border: 1px solid rgba(239, 68, 68, 0.42);
+            border: 1px solid rgba(239, 68, 68, 0.4);
         }
 
         .badge-muted {
             background: rgba(148, 163, 184, 0.14);
             color: #CBD5E1;
-            border: 1px solid rgba(148, 163, 184, 0.35);
+            border: 1px solid rgba(148, 163, 184, 0.32);
         }
 
-        /* Section Panels */
-        .section-panel {
-            background: rgba(13, 24, 52, 0.85);
-            border: 1px solid rgba(212, 175, 55, 0.22);
-            border-radius: 14px;
-            padding: 1.15rem 1.25rem;
-            margin-bottom: 1rem;
-        }
-
+        /* Section headings */
         .section-heading {
             color: #D4AF37;
-            font-size: 0.86rem;
+            font-size: 0.82rem;
             font-weight: 700;
             text-transform: uppercase;
-            letter-spacing: 0.12em;
-            margin-bottom: 0.75rem;
+            letter-spacing: 0.11em;
+            margin-bottom: 0.65rem;
             border-bottom: 1px solid rgba(212, 175, 55, 0.22);
-            padding-bottom: 0.4rem;
+            padding-bottom: 0.35rem;
         }
 
-        /* Tabs styling */
+        /* Tabs */
         .stTabs [data-baseweb="tab-list"] {
-            gap: 6px;
-            background-color: rgba(11, 20, 44, 0.8);
-            padding: 6px;
-            border-radius: 12px;
+            gap: 4px;
+            background-color: rgba(11, 20, 44, 0.85);
+            padding: 4px;
+            border-radius: 10px;
             border: 1px solid rgba(212, 175, 55, 0.2);
         }
 
         .stTabs [data-baseweb="tab"] {
-            border-radius: 8px;
+            border-radius: 7px;
             color: #B4C2DC;
             font-weight: 600;
-            padding: 0.45rem 0.9rem;
+            font-size: 0.84rem;
+            padding: 0.38rem 0.78rem;
         }
 
         .stTabs [aria-selected="true"] {
-            background: linear-gradient(135deg, rgba(212, 175, 55, 0.25), rgba(212, 175, 55, 0.1));
+            background: rgba(212, 175, 55, 0.22);
             color: #F5DC87 !important;
-            border: 1px solid rgba(212, 175, 55, 0.48);
+            border: 1px solid rgba(212, 175, 55, 0.45);
         }
 
         /* Primary buttons */
@@ -303,7 +321,7 @@ def inject_custom_css() -> None:
             color: #070E1F;
             font-weight: 700;
             border: none;
-            border-radius: 10px;
+            border-radius: 8px;
         }
 
         .stButton > button[kind="primary"]:hover, .stFormSubmitButton > button:hover {
@@ -311,34 +329,34 @@ def inject_custom_css() -> None:
             color: #050A17;
         }
 
-        /* Dataframes & inputs */
+        /* Compact expanders & sidebar branding */
         [data-testid="stExpander"] {
-            background: rgba(13, 24, 52, 0.75);
-            border: 1px solid rgba(212, 175, 55, 0.22);
-            border-radius: 12px;
+            background: rgba(13, 24, 52, 0.72);
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            border-radius: 10px;
         }
 
         .sidebar-brand {
-            padding: 0.75rem 0.5rem 1rem 0.5rem;
+            padding: 0.4rem 0.35rem 0.75rem 0.35rem;
             border-bottom: 1px solid rgba(212, 175, 55, 0.24);
-            margin-bottom: 0.9rem;
+            margin-bottom: 0.65rem;
         }
 
         .sidebar-brand-title {
-            font-family: 'Playfair Display', Georgia, serif;
+            font-family: 'Georgia', serif;
             color: #F5DC87;
-            font-size: 1.24rem;
+            font-size: 1.15rem;
             font-weight: 700;
-            letter-spacing: 0.04em;
+            letter-spacing: 0.03em;
             line-height: 1.2;
         }
 
         .sidebar-brand-sub {
             color: #8CA0C4;
-            font-size: 0.75rem;
-            letter-spacing: 0.1em;
+            font-size: 0.7rem;
+            letter-spacing: 0.09em;
             text-transform: uppercase;
-            margin-top: 0.2rem;
+            margin-top: 0.15rem;
         }
         </style>
         """,
@@ -347,7 +365,7 @@ def inject_custom_css() -> None:
 
 
 def render_hero(eyebrow: str, title: str, subtitle: str) -> None:
-    """Render a consistent luxury header banner for any page."""
+    """Render a compact, high-clarity header bar."""
     st.markdown(
         f"""
         <div class="hub-hero">
@@ -385,7 +403,7 @@ def generate_project_cover_image(
     project_type: str = "DAMAC Properties",
     filename: Optional[str] = None,
 ) -> str:
-    """Create a crisp architectural dark navy & gold cover PNG when no photo is uploaded."""
+    """Create a sleek dark navy & gold cover PNG when no photo is uploaded."""
     ensure_directories()
     digest = hashlib.md5(project_name.encode("utf-8")).hexdigest()[:8]
     out_name = filename or f"generated_{digest}.png"
@@ -393,58 +411,48 @@ def generate_project_cover_image(
     if out_path.exists():
         return out_path.relative_to(BASE_DIR).as_posix()
 
-    width, height = 960, 480
+    width, height = 960, 360
     img = Image.new("RGB", (width, height), (9, 18, 41))
     draw = ImageDraw.Draw(img)
 
-    # Subtle vertical navy gradient
     for y in range(height):
         ratio = y / height
-        r = int(9 + ratio * 12)
-        g = int(18 + ratio * 18)
-        b = int(41 + ratio * 34)
+        r = int(9 + ratio * 10)
+        g = int(18 + ratio * 16)
+        b = int(41 + ratio * 30)
         draw.line([(0, y), (width, y)], fill=(r, g, b))
 
-    # Architectural skyline silhouette in subtle dark navy
     seed_val = int(digest, 16)
     bar_x = 40
     idx = 0
     while bar_x < width - 40:
         bar_w = 34 + ((seed_val >> (idx % 16)) & 31)
-        bar_h = 90 + ((seed_val >> ((idx * 3) % 20)) & 195)
+        bar_h = 70 + ((seed_val >> ((idx * 3) % 20)) & 150)
         top_y = height - bar_h
         draw.rectangle([bar_x, top_y, bar_x + bar_w, height], fill=(16, 31, 68), outline=(28, 49, 98))
-        # Subtle gold window accents
-        for wy in range(top_y + 18, height - 20, 24):
+        for wy in range(top_y + 16, height - 18, 22):
             if (wy + idx) % 3 == 0:
                 draw.rectangle([bar_x + 8, wy, bar_x + bar_w - 8, wy + 4], fill=(120, 96, 32))
         bar_x += bar_w + 10
         idx += 1
 
-    # Gold architectural frame
-    draw.rectangle([20, 20, width - 20, height - 20], outline=(212, 175, 55), width=2)
-    draw.line([(44, 118), (240, 118)], fill=(212, 175, 55), width=3)
+    draw.rectangle([16, 16, width - 16, height - 16], outline=(212, 175, 55), width=2)
+    draw.line([(40, 86), (220, 86)], fill=(212, 175, 55), width=3)
 
-    # Load fonts cleanly with fallback
     try:
-        title_font = ImageFont.truetype("C:/Windows/Fonts/georgiab.ttf", 54)
-        sub_font = ImageFont.truetype("C:/Windows/Fonts/segoeui.ttf", 24)
-        tag_font = ImageFont.truetype("C:/Windows/Fonts/segoeuib.ttf", 18)
+        title_font = ImageFont.truetype("C:/Windows/Fonts/georgiab.ttf", 46)
+        sub_font = ImageFont.truetype("C:/Windows/Fonts/segoeui.ttf", 22)
+        tag_font = ImageFont.truetype("C:/Windows/Fonts/segoeuib.ttf", 16)
     except OSError:
         title_font = ImageFont.load_default()
         sub_font = ImageFont.load_default()
         tag_font = ImageFont.load_default()
 
-    draw.text((44, 62), "DAMAC PROPERTIES  |  DUBAI", fill=(212, 175, 55), font=tag_font)
-    draw.text((44, 145), project_name.upper(), fill=(255, 255, 255), font=title_font)
-    draw.text((44, 222), community or "Dubai, United Arab Emirates", fill=(205, 218, 240), font=sub_font)
-    draw.text((44, 262), project_type or "Luxury Development", fill=(243, 208, 107), font=sub_font)
-    draw.text(
-        (44, height - 62),
-        "DAMAC PROPERTY HUB  •  PROJECT PORTFOLIO",
-        fill=(145, 165, 202),
-        font=tag_font,
-    )
+    draw.text((40, 42), "DAMAC PROPERTIES  |  DUBAI", fill=(212, 175, 55), font=tag_font)
+    draw.text((40, 108), project_name.upper(), fill=(255, 255, 255), font=title_font)
+    draw.text((40, 178), community or "Dubai, United Arab Emirates", fill=(205, 218, 240), font=sub_font)
+    draw.text((40, 214), project_type or "Luxury Development", fill=(243, 208, 107), font=sub_font)
+    draw.text((40, height - 46), "DAMAC PROPERTY HUB  •  LIVE INVENTORY", fill=(145, 165, 202), font=tag_font)
 
     img.save(out_path, format="PNG")
     return out_path.relative_to(BASE_DIR).as_posix()

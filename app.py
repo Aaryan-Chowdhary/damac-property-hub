@@ -26,10 +26,16 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-# Ensure SQLite schema & initial 4 projects are initialized on startup
-db.init_db()
-seed_initial_projects()
 
+@st.cache_resource
+def _bootstrap_database() -> bool:
+    """Initialize SQLite schema and initial 4 projects once per server startup."""
+    db.init_db()
+    seed_initial_projects()
+    return True
+
+
+_bootstrap_database()
 inject_custom_css()
 
 NAV_ITEMS = [
@@ -49,13 +55,13 @@ if "current_page" not in st.session_state:
 
 
 def main() -> None:
-    """Render sidebar navigation and active page."""
+    """Render sidebar navigation, quick project jump, and active page."""
     with st.sidebar:
         st.markdown(
             """
             <div class="sidebar-brand">
                 <div class="sidebar-brand-title">DAMAC PROPERTY HUB</div>
-                <div class="sidebar-brand-sub">Dubai Real Estate Command</div>
+                <div class="sidebar-brand-sub">Dubai Real Estate Inventory</div>
             </div>
             """,
             unsafe_allow_html=True,
@@ -67,20 +73,29 @@ def main() -> None:
             if st.button(
                 label,
                 key=f"nav_{key}",
-                use_container_width=True,
+                width="stretch",
                 type="primary" if is_active else "secondary",
             ):
                 st.session_state["current_page"] = key
                 st.rerun()
 
-        st.markdown("<div style='height:1.2rem;'></div>", unsafe_allow_html=True)
-        metrics = db.get_dashboard_metrics()
+        # Quick Project Jump for 1-click access from anywhere
         st.markdown("---")
-        st.caption(
-            f"**Portfolio:** {metrics['total_projects']} Projects  \n"
-            f"**Documents:** {metrics['total_documents']} Files  \n"
-            f"**Storage:** SQLite Persistent DB"
-        )
+        st.caption("**QUICK OPEN PROJECT**")
+        all_projects = db.get_all_projects()
+        if all_projects:
+            selected_pid = st.session_state.get("selected_project_id")
+            for p in all_projects[:6]:
+                is_open = active == "Project Profile" and selected_pid == p["id"]
+                if st.button(
+                    f"🏙️ {p['name']}",
+                    key=f"sb_proj_{p['id']}",
+                    width="stretch",
+                    type="primary" if is_open else "secondary",
+                ):
+                    st.session_state["selected_project_id"] = p["id"]
+                    st.session_state["current_page"] = "Project Profile"
+                    st.rerun()
 
     page = st.session_state.get("current_page", "Dashboard")
 
